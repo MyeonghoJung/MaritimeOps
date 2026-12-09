@@ -23,7 +23,7 @@ if [ -z "$FUELCAST_PYTHON" ]; then
     elif command -v python >/dev/null 2>&1; then
         FUELCAST_PYTHON="python"
     else
-        echo "[ERROR] 실행 가능한 Python(python3)을 찾을 수 없습니다. Python 3.11~3.12 설치 또는 .venv 구성을 확인하세요." >&2
+        echo "[ERROR] 실행 가능한 Python(python3)을 찾을 수 없습니다. Python 3.11~3.14 설치 또는 .venv 구성을 확인하세요." >&2
         exit 1
     fi
 fi

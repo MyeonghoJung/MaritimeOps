@@ -21,7 +21,7 @@
    - **Word(`.docx`) 보고서 초안 3종**(`공개 운항자료 분석`, `정오보고서 초안`, `EU MRV 항차 초안`) 및 **기간 원본 `.csv`** 내보내기
 4. **크로스 플랫폼 & 다양한 하드웨어 지원**
    - **Windows 10/11**, **Linux**, **macOS(Apple Silicon)** 지원 (외부 CDN·프런트엔드 빌드 불필요)
-   - 고성능 GPU(16GB VRAM, `qwen3:14b`)부터 일반 GPU(8GB VRAM, `qwen3:8b`), 외장 GPU 없는 노트북(CPU 전용, `qwen3:4b`)까지 코드 수정 없이 실행 가능
+   - 고성능 GPU(12~16GB+ VRAM, `qwen3.5:9b`)부터 보급형 GPU·일반 노트북(`qwen3.5:4b`), 저사양 CPU 노트북(`qwen3.5:2b`)까지 코드 수정 없이 실행 가능
 
 ---
 
@@ -33,7 +33,7 @@
 
 GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub)**와 **대용량 규정 인덱스·임베딩 모델·원본 PDF(Google Drive)**를 분리하여 제공합니다.
 
-> **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 3.5 GB ZIP)**  
+> **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 4 GB ZIP)**  
 > - **다운로드 링크**: **[MaritimeOps_Data_and_Model.zip 다운로드 (Google Drive)](https://drive.google.com/file/d/1C4bSWZCBxarxfJjtLdGrGODqWSeo-I7T/view?usp=sharing)**
 > - **포함 항목**:
 >   1. `models/bge-m3/` — 로컬 BGE-M3 임베딩 모델 (약 2.14 GiB)
@@ -57,14 +57,14 @@ GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub
 1. **Python 3.11 ~ 3.14 (64-bit)** 및 **[Ollama](https://ollama.com)** 를 설치합니다.
 2. PC 사양에 맞는 로컬 LLM 모델을 하나 내려받습니다:
    ```bash
-   # GPU VRAM 16GB 이상 (예: RTX 5060 Ti 16GB, RX 6800 XT 16GB) / Mac 24GB+
-   ollama pull qwen3:14b
+   # [권장] GPU VRAM 12~16GB 이상 (예: RTX 5060 Ti 16GB, RX 6800 XT 16GB) / Mac 16~24GB+
+   ollama pull qwen3.5:9b
 
-   # GPU VRAM 8GB~12GB / Mac 16GB
-   ollama pull qwen3:8b
+   # [표준] GPU VRAM 6~8GB (예: RTX 3060/4060) 또는 일반 CPU 노트북 (RAM 16GB)
+   ollama pull qwen3.5:4b
 
-   # 외장 GPU 없는 CPU 전용 노트북
-   ollama pull qwen3:4b
+   # [초경량] 외장 GPU 없는 저사양 노트북 (RAM 8GB)
+   ollama pull qwen3.5:2b
    ```
 
 ### 3. 가상환경 설치 및 실행

@@ -83,10 +83,10 @@ flowchart LR
 
 | 하드웨어 등급 | 대상 PC 사양 예시 | 권장 Ollama 모델 (`MARITIME_MODEL`) | 권장 문맥 길이 (`MARITIME_LLM_NUM_CTX`) | 특징 및 예상 응답 속도 |
 |---|---|---|---|---|
-| **권장 (고성능 GPU)** | NVIDIA / AMD GPU **VRAM 16GB 이상** (예: RTX 5060 Ti 16GB, **RX 6800 XT 16GB**, RX 7800 XT/7900 시리즈, RTX 4080) / Apple M-시리즈 **24GB+** / 시스템 RAM **32GB** | `qwen3:14b` *(기본값, 약 9.3GB)* | `12288` *(기본값)* | 최고 수준의 한국어 규정 해석 및 복합 추론 품질 (규정 질문당 약 5~20초) |
-| **표준 (일반 게이밍/업무용 GPU)** | NVIDIA / AMD GPU **VRAM 8GB~12GB** (예: RTX 3060/4060, RX 6700 XT / 7600) / Apple M-시리즈 **16GB** / 시스템 RAM **16GB+** | `qwen3:8b` *(약 5.2GB)* | `8192` | 8GB VRAM 및 16GB Mac에서 메모리 초과 없이 쾌적하게 동작 (질문당 약 5~15초) |
-| **최소 (내장그래픽 / CPU 전용 노트북)** | 외장 GPU 없음 (Intel/AMD CPU 전용), 시스템 RAM **16GB** (최소 8GB) | `qwen3:4b` *(약 2.6GB)* | `4096` ~ `8192` | 외장 GPU 없이 CPU만으로 구동 가능. 순수 운항 계산·차트·CSV·보고서는 즉시(1초 미만) 처리되며, 규정 설명 시 약 15~45초 소요 |
-| **초경량 모드 (8GB RAM 구형 PC)** | GPU 없음, 시스템 RAM **8GB** | `qwen3:4b` + `MARITIME_RAG_MODE=bm25` | `4096` | `bm25` 설정 시 `BGE-M3`(PyTorch) 메모리 적재(약 2GB)를 생략하고 키워드 역색인으로만 검색하여 저사양 PC에서도 안정 구동 |
+| **권장 (고성능 GPU)** | NVIDIA / AMD GPU **VRAM 12~16GB 이상** (예: RTX 5060 Ti 16GB, **RX 6800 XT 16GB**, RX 7800 XT/7900 시리즈, RTX 4070/4080) / Apple M-시리즈 **16~24GB+** / 시스템 RAM **32GB** | `qwen3.5:9b` *(기본값, 약 6.6GB)*<br/>*(24GB+ 워크스테이션은 `qwen3.5:27b` 선택 가능)* | `12288` *(기본값)* | 최신 Qwen 3.5 세대 기반 고속·고정밀 한국어 규정 해석 및 복합 추론 (규정 질문당 약 3~12초) |
+| **표준 (보급형 GPU / 일반 노트북)** | NVIDIA / AMD GPU **VRAM 6~8GB** (예: RTX 3060/4060, RX 6600/7600) 또는 외장 GPU 없는 **RAM 16GB 노트북** | `qwen3.5:4b` *(약 3.5GB)* | `8192` | 8GB 그래픽카드 및 일반 16GB 노트북에서 메모리 초과 없이 쾌적하게 동작 |
+| **최소 (저사양 CPU 전용 노트북)** | 외장 GPU 없음 (Intel/AMD 내장그래픽), 시스템 RAM **8~16GB** | `qwen3.5:2b` *(약 2.7GB)* | `4096` ~ `8192` | 외장 GPU 없이 CPU만으로 가볍게 구동. 순수 운항 계산·차트·CSV·보고서는 즉시(1초 미만) 처리 |
+| **초경량 모드 (8GB RAM 구형 PC)** | GPU 없음, 시스템 RAM **8GB** | `qwen3.5:2b` + `MARITIME_RAG_MODE=bm25` | `4096` | `bm25` 설정 시 `BGE-M3`(PyTorch) 메모리 적재(약 2GB)를 생략하고 키워드 역색인으로만 검색하여 구형 PC에서도 안정 구동 |
 
 ### 2.3 디스크 여유 공간 요구량
 
@@ -95,7 +95,7 @@ flowchart LR
 | 소스 코드 + 공개 운항 원본(`CPS_Poseidon.parquet`) + 파생 운항 DB | 약 **0.1 GB** | 첫 실행 시 `fuelcast_poseidon.db`(약 55MB) 자동 생성 |
 | Python 가상환경 (`.venv`) | 약 **1.2 ~ 4.0 GB** | CPU 전용 PyTorch 설치 시 약 1.2GB, CUDA 포함 시 약 4.0GB |
 | 로컬 임베딩 모델 (`models/bge-m3`) + 활성 규정 인덱스 + 원본 PDF 698종 | 약 **7.3 GB** | `active` 세대(4.1GB) + `bge-m3`(2.1GB) + `raw_pdfs`(1.1GB) |
-| Ollama 로컬 LLM 가중치 (OS 사용자 홈 폴더에 저장) | 약 **2.6 ~ 9.5 GB** | `qwen3:4b`(2.6GB) / `qwen3:8b`(5.2GB) / `qwen3:14b`(9.3GB) |
+| Ollama 로컬 LLM 가중치 (OS 사용자 홈 폴더에 저장) | 약 **2.7 ~ 7.6 GB** | `qwen3.5:2b`(2.7GB) / `qwen3.5:4b`(3.5GB) / `qwen3.5:9b`(6.6GB) |
 | **합계 (권장 디스크 여유 공간)** | **최소 15 GB (권장 25 GB 이상)** | SSD(NVMe/SATA) 설치 권장 (초기 인덱스 무결성 검증 속도 향상) |
 
 ### 2.4 필수 소프트웨어 요구사항
@@ -110,7 +110,7 @@ flowchart LR
 
 | 환경변수명 | 기본값 | 설명 |
 |---|---|---|
-| `MARITIME_MODEL` | 자동 선택 또는 `qwen3:14b` | Ollama에 설치된 로컬 LLM 이름 지정 (예: `qwen3:8b`, `qwen3:4b`). Ollama에 완성형 모델이 1개만 설치되어 있으면 별도 지정 없이 자동 선택됩니다. |
+| `MARITIME_MODEL` | 자동 선택 또는 `qwen3.5:9b` | Ollama에 설치된 로컬 LLM 이름 지정 (예: `qwen3.5:4b`, `qwen3.5:2b`, `qwen3.5:27b`). Ollama에 완성형 모델이 1개만 설치되어 있으면 별도 지정 없이 자동 선택됩니다. |
 | `MARITIME_LLM_NUM_CTX` | `12288` | LLM 입력 문맥 토큰 한도(`2048`~`32768`). VRAM 8GB 이하 PC에서는 `8192` 또는 `4096` 권장 |
 | `MARITIME_EMBED_DEVICE` | `cpu` | `BGE-M3` 질의 임베딩 실행 장치 (`cpu` 또는 `cuda`). Ollama와 GPU 메모리를 공유할 때는 기본값 `cpu` 유지 권장 |
 | `MARITIME_RAG_MODE` | `hybrid` | 규정 검색 방식. `hybrid`(BGE-M3 + BM25), `bm25`(임베딩 모델 없이 키워드 검색만 사용), `legacy_review`(구형 Chroma 읽기 전용) |
@@ -176,14 +176,14 @@ capston/
 **PowerShell**을 열고 본인의 PC 사양([2.2절 표](#22-하드웨어-사양별-권장-구성-타-pc-이식-기준) 참고)에 맞는 모델 **하나**를 내려받습니다.
 
 ```powershell
-# [권장] GPU VRAM 16GB 이상 (예: RTX 5060 Ti 16GB)
-ollama pull qwen3:14b
+# [권장] GPU VRAM 12~16GB 이상 (예: RTX 5060 Ti 16GB, RX 6800 XT 16GB)
+ollama pull qwen3.5:9b
 
-# [표준] GPU VRAM 8GB~12GB (예: RTX 3060/4060)
-ollama pull qwen3:8b
+# [표준] GPU VRAM 6~8GB (예: RTX 3060/4060) 또는 일반 노트북 (RAM 16GB)
+ollama pull qwen3.5:4b
 
-# [최소] 외장 GPU 없는 일반 노트북 (CPU 전용, RAM 16GB)
-ollama pull qwen3:4b
+# [최소] 외장 GPU 없는 저사양 노트북 (CPU 전용, RAM 8GB)
+ollama pull qwen3.5:2b
 ```
 
 #### 3단계: 가상환경(`.venv`) 생성 및 패키지 설치
@@ -215,11 +215,11 @@ Diagnostic: C:\capston\outputs\diagnostic.json
 탐색기에서 `start_fuelcast.cmd`를 더블 클릭하거나 PowerShell에서 실행합니다.
 
 ```powershell
-# 기본 모델(qwen3:14b 또는 유일하게 설치된 모델)로 바로 실행할 때:
+# 기본 모델(qwen3.5:9b 또는 유일하게 설치된 모델)로 바로 실행할 때:
 .\start_fuelcast.cmd
 
-# (참고) 여러 모델이 설치된 PC에서 특정 경량 모델을 지정하여 실행할 때:
-$env:MARITIME_MODEL = "qwen3:8b"
+# (참고) 여러 모델이 함께 설치된 PC에서 특정 경량 모델을 지정하여 실행할 때:
+$env:MARITIME_MODEL = "qwen3.5:4b"
 $env:MARITIME_LLM_NUM_CTX = "8192"
 .\start_fuelcast.cmd
 ```
@@ -246,14 +246,14 @@ $env:MARITIME_LLM_NUM_CTX = "8192"
 터미널에서 사양에 맞는 모델을 내려받습니다 (`ollama serve`가 백그라운드 실행 중이어야 합니다).
 
 ```bash
-# GPU 16GB+ 또는 Mac 통합 메모리 24GB+
-ollama pull qwen3:14b
+# GPU 12~16GB+ 또는 Mac 통합 메모리 16~24GB+
+ollama pull qwen3.5:9b
 
-# GPU 8GB~12GB 또는 Mac 통합 메모리 16GB
-ollama pull qwen3:8b
+# GPU 6~8GB 또는 일반 16GB 노트북
+ollama pull qwen3.5:4b
 
-# CPU 전용 환경
-ollama pull qwen3:4b
+# 저사양 CPU 전용 환경
+ollama pull qwen3.5:2b
 ```
 
 #### 3단계: 가상환경 생성 및 패키지 설치
@@ -280,7 +280,7 @@ chmod +x start_fuelcast.sh
 ./.venv/bin/python import_fuelcast.py
 ./.venv/bin/python check_local_system.py
 
-# 서버 실행 (모델 지정이 필요한 경우 앞에 MARITIME_MODEL=qwen3:8b 추가)
+# 서버 실행 (여러 모델 설치 시 특정 모델 지정이 필요한 경우 앞에 MARITIME_MODEL=qwen3.5:4b 추가)
 ./start_fuelcast.sh
 ```
 
@@ -565,8 +565,8 @@ chmod +x start_fuelcast.sh
 |---|---|---|---|
 | **1** | `No Python at 'C:\Users\...\python.exe'` 또는 `.venv` 실행 실패 | 다른 PC에서 만든 `.venv` 폴더를 그대로 복사해 경로가 깨짐 | 기존 `.venv` 폴더를 삭제한 뒤 현재 PC에서 새로 생성:<br/>`python -m venv .venv` 후 `pip install -r requirements.txt` 실행 (`start_fuelcast.cmd`/`.sh`는 깨진 `.venv` 감지 시 시스템 Python으로 자동 우회 경고를 출력함) |
 | **2** | `ModuleNotFoundError: No module named 'chromadb'` (또는 `sentence_transformers`, `docx`) | `requirements_fuelcast.txt`(경량 8종)만 설치했거나 시스템 Python으로 실행됨 | 통합 의존성 파일로 전체 설치:<br/>`.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
-| **3** | `local_model` 실패: Ollama에 연결할 수 없거나 모델을 찾을 수 없음 | Ollama 앱이 꺼져 있거나 기본 모델(`qwen3:14b`)이 설치되지 않음 | 1) Ollama 실행 확인 (`ollama list`)<br/>2) 설치된 모델명이 `qwen3:8b`라면 실행 전 환경변수 지정:<br/>Windows: `$env:MARITIME_MODEL="qwen3:8b"`<br/>Linux/macOS: `export MARITIME_MODEL=qwen3:8b`<br/>*(단, Ollama에 모델이 1개만 설치되어 있으면 자동 선택됨)* |
-| **4** | 저사양 PC에서 규정 질문 시 응답이 매우 느리거나 `CUDA out of memory` / 타임아웃 발생 | PC의 GPU VRAM보다 큰 LLM 모델을 실행했거나 문맥 길이가 너무 큼 | 1) 더 가벼운 모델로 전환: `ollama pull qwen3:8b` 또는 `qwen3:4b`<br/>2) 문맥 크기 축소 및 대기 시간 연장:<br/>`MARITIME_MODEL=qwen3:4b`<br/>`MARITIME_LLM_NUM_CTX=4096`<br/>`MARITIME_GENERATE_TIMEOUT=240`<br/>3) `MARITIME_EMBED_DEVICE`는 기본값 `cpu` 유지 |
+| **3** | `local_model` 실패: Ollama에 연결할 수 없거나 모델을 찾을 수 없음 | Ollama 앱이 꺼져 있거나 기본 모델(`qwen3.5:9b`)이 설치되지 않음 | 1) Ollama 실행 확인 (`ollama list`)<br/>2) 설치된 모델명이 `qwen3.5:4b`라면 실행 전 환경변수 지정:<br/>Windows: `$env:MARITIME_MODEL="qwen3.5:4b"`<br/>Linux/macOS: `export MARITIME_MODEL=qwen3.5:4b`<br/>*(단, Ollama에 모델이 1개만 설치되어 있으면 자동 선택됨)* |
+| **4** | 저사양 PC에서 규정 질문 시 응답이 매우 느리거나 `CUDA out of memory` / 타임아웃 발생 | PC의 GPU VRAM보다 큰 LLM 모델을 실행했거나 문맥 길이가 너무 큼 | 1) 더 가벼운 모델로 전환: `ollama pull qwen3.5:4b` 또는 `qwen3.5:2b`<br/>2) 문맥 크기 축소 및 대기 시간 연장:<br/>`MARITIME_MODEL=qwen3.5:2b`<br/>`MARITIME_LLM_NUM_CTX=4096`<br/>`MARITIME_GENERATE_TIMEOUT=240`<br/>3) `MARITIME_EMBED_DEVICE`는 기본값 `cpu` 유지 |
 | **5** | `검색 모델 파일과 인덱스 모델 fingerprint가 다릅니다` 또는 `인덱스 파일 체크섬 불일치` | `models/bge-m3`를 다른 리비전으로 새로 받았거나, Git이 `.json`/`.jsonl` 줄바꿈(`CRLF`)을 변환함 | 1) 배포 패키지에 포함된 원본 `models/bge-m3`와 `data/rule_index`를 ZIP에서 그대로 다시 압축 해제<br/>2) 새 모델을 써야 한다면 `python ingest_pdfs.py --model-path models/bge-m3`로 인덱스를 재구축하거나, 임시로 `MARITIME_RAG_MODE=bm25`로 실행 |
 | **6** | `새 규정 인덱스의 active.json이 없습니다` | 코드 패키지만 풀고 데이터 패키지(`data/rule_index`)를 병합하지 않음 | `MaritimeOps_Data_and_Model.zip`을 같은 프로젝트 루트에 압축 해제하여 `data/rule_index/active.json`이 존재하도록 배치 |
 | **7** | 서버 시작 시 `Address already in use` (포트 7860 충돌) | 이전 MaritimeOps 창이 이미 켜져 있거나 다른 프로그램이 7860 포트 사용 중 | 이미 켜진 터미널 창을 닫거나 다른 포트로 실행:<br/>Windows: `$env:MARITIME_PORT="7861"; .\start_fuelcast.cmd` → `http://127.0.0.1:7861` 접속 |

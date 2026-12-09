@@ -1,5 +1,5 @@
 # MaritimeOps / FuelCast 통합 Python 의존성 목록 (Windows / Linux / macOS 공통)
-# 권장 Python 버전: Python 3.11 ~ 3.12 (64-bit)
+# 지원 Python 버전: Python 3.11 ~ 3.14 (64-bit)
 #
 # [기본 설치]
 #   pip install -r requirements.txt

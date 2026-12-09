@@ -6,7 +6,7 @@
 
 환경변수:
   MARITIME_OLLAMA_URL       기본 http://127.0.0.1:11434 (loopback만 허용)
-  MARITIME_MODEL            설치한 로컬 모델명. 미설정 시 qwen3:14b 또는 유일한 로컬 모델
+  MARITIME_MODEL            설치한 로컬 모델명. 미설정 시 qwen3.5:9b(또는 qwen3.5:latest) 및 단일 로컬 모델 자동 선택
   MARITIME_MODEL_DIGEST     선택적 고정 모델 digest (64자리 SHA256)
   MARITIME_LLM_NUM_CTX      기본 12288 (2048~32768). 모델 최대 문맥 길이에 맞춰 자동 조정
   MARITIME_ROUTE_TIMEOUT    기본 45초 (1~120)
@@ -58,7 +58,7 @@ METRICS = {
 }
 MAX_QUERY = 4000
 MAX_HTTP_BYTES = 2 * 1024 * 1024
-DEFAULT_MODEL = "qwen3:14b"
+DEFAULT_MODEL = "qwen3.5:9b"
 DEFAULT_NUM_CTX = 12288
 
 REGULATORY = re.compile(
@@ -1029,8 +1029,12 @@ class IntentRouterEngine:
                     continue
             if name.casefold() in local_by_cf:
                 name = local_by_cf[name.casefold()]
+            elif "qwen3.5:latest" in local_by_cf:
+                name = local_by_cf["qwen3.5:latest"]
             elif len(local_by_cf) == 1:
                 name = next(iter(local_by_cf.values()))
+            elif "qwen3:14b" in local_by_cf:
+                name = local_by_cf["qwen3:14b"]
             elif local_by_cf:
                 names = ", ".join(sorted(local_by_cf.values())[:8])
                 raise RouterError("MODEL_SELECTION", f"사용할 로컬 모델을 MARITIME_MODEL에 지정하세요. 설치된 모델: {names}")
@@ -1064,6 +1068,13 @@ class IntentRouterEngine:
         if not isinstance(info, dict) or not info.get("general.architecture"):
             raise RouterError("MODEL", "모델의 로컬 구성 정보를 확인할 수 없습니다.")
         capacity = info.get(str(info["general.architecture"]) + ".context_length")
+        if capacity is None:
+            ctx_candidates = [
+                v for k, v in info.items()
+                if isinstance(k, str) and k.endswith(".context_length") and isinstance(v, int) and not isinstance(v, bool)
+            ]
+            if len(ctx_candidates) == 1:
+                capacity = ctx_candidates[0]
         if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity < 2048:
             raise RouterError("CONTEXT", "모델의 최대 문맥 길이를 확인할 수 없습니다.")
         if capacity < self.num_ctx:

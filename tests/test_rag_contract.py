@@ -91,15 +91,26 @@ class GroundedAnswerContract(unittest.TestCase):
         self.assertIn("UNVERIFIED_QUOTE_WARNING", self.router.last_generation_stats["validation_issues"])
 
     def test_case_insensitive_ollama_model_tag_matching(self):
-        router = IntentRouterEngine(model="qwen3:14b")
-        tags = {"models": [{"name": "qwen3:14B", "size": 9000000000, "digest": "a" * 64}]}
+        router = IntentRouterEngine(model="qwen3.5:9b")
+        tags = {"models": [{"name": "qwen3.5:9B", "size": 6800000000, "digest": "a" * 64}]}
         show = {
             "capabilities": ["completion"],
-            "model_info": {"general.architecture": "qwen3", "qwen3.context_length": 32768},
+            "model_info": {"general.architecture": "qwen35", "qwen35.context_length": 131072},
         }
         with patch.object(router, "_request_json", side_effect=[tags, show]):
             info = router.check_connection()
-        self.assertEqual(info["model"], "qwen3:14B")
+        self.assertEqual(info["model"], "qwen3.5:9B")
+
+        default_router = IntentRouterEngine()
+        latest_tags = {
+            "models": [
+                {"name": "qwen3.5:latest", "size": 6800000000, "digest": "b" * 64},
+                {"name": "other:4b", "size": 3000000000, "digest": "c" * 64},
+            ]
+        }
+        with patch.object(default_router, "_request_json", side_effect=[latest_tags, show]):
+            latest_info = default_router.check_connection()
+        self.assertEqual(latest_info["model"], "qwen3.5:latest")
 
     def test_korean_packing_and_request_use_same_budget(self):
         data = {"query": "축전지 환기 배치", "evidence": []}
