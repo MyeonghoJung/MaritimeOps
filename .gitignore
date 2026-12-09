@@ -9,6 +9,8 @@ data/ui_jobs.db*
 data/*.analysis.json
 outputs/
 dist/
+report_assets/
+최종보고서_*
 
 # Derived or backup operational DBs (rebuilt from data/raw_operational/fuelcast/CPS_Poseidon.parquet)
 data/fuelcast_poseidon.db*
