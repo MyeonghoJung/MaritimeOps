@@ -100,7 +100,7 @@ flowchart LR
 
 ### 2.4 필수 소프트웨어 요구사항
 
-1. **Python**: **Python 3.11 또는 3.12 (64-bit 권장)** *(Python 3.10 ~ 3.14 호환 확인됨; 패키지 바이너리 휠 호환성이 가장 넓은 3.12 권장)*
+1. **Python**: **Python 3.11 ~ 3.14 (64-bit)** *(Python 3.10 이상 호환 확인됨)*
 2. **Ollama**: 로컬 LLM 런타임 (`https://ollama.com` 에서 OS별 설치 프로그램 제공, 기본 로컬 포트 `127.0.0.1:11434`)
 3. **웹 브라우저**: Chrome, Edge, Safari, Firefox 최신 버전 (화면 자산과 차트 라이브러리가 모두 로컬 서버에 내장되어 있어 인터넷 연결 불필요)
 
@@ -128,11 +128,16 @@ flowchart LR
 > **다른 PC의 `.venv` 폴더는 절대 복사하지 마세요!**  
 > Python 가상환경(`.venv`)에는 생성 당시 PC의 사용자 계정 절대 경로와 OS 전용 바이너리가 기록되어 있습니다. 배포 시에는 `export_release_bundle.py`로 `.venv`와 개인 기록(`ui_jobs.db`)이 제외된 패키지를 전달하고, **설치 대상 PC에서 아래 절차에 따라 `.venv`를 새로 생성**해야 합니다.
 
-### 3.1 설치 폴더 구조 확인
+### 3.1 프로그램 코드(GitHub) 및 대용량 데이터(Google Drive) 배치
 
-배포받은 압축 파일(`MaritimeOps_Portable_Bundle.zip` 단일 파일, 또는 `MaritimeOps_Code_and_Ops.zip` + `MaritimeOps_RuleIndex_and_Model.zip` 분할 파일)을 원하는 작업 폴더(예: Windows `C:\capston`, Linux/macOS `~/capston`)에 압축 해제하여 병합합니다.
+본 프로그램은 **① GitHub 저장소(소스 코드 + 공개 운항 원본, 약 11MB)**와 **② Google Drive 대용량 데이터 압축파일(`MaritimeOps_Data_and_Model.zip`, 약 3.5GB)** 두 부분으로 배포됩니다.
 
-압축 해제 후 아래와 같은 폴더 구조가 되어야 합니다.
+1. **소스 코드 준비**: GitHub 저장소에서 `git clone https://github.com/MyeonghoJung/MaritimeOps.git` 명령으로 내려받거나, 웹 브라우저에서 **`<> Code → Download ZIP`**을 눌러 원하는 작업 폴더(예: Windows `C:\capston` 또는 `C:\MaritimeOps`, Linux/macOS `~/MaritimeOps`)에 압축을 해제합니다.
+2. **Google Drive 대용량 데이터 병합**: Google Drive 공유 링크에서 내려받은 **`MaritimeOps_Data_and_Model.zip`**(`models/bge-m3`, `data/rule_index`, `data/raw_pdfs` 포함)을 **`app.py`가 들어 있는 프로젝트 최상위 폴더에 넣고 `여기에 풀기(Extract Here)`**로 병합합니다.
+   - *(주의)* 압축 파일 이름과 같은 하위 폴더가 한 겹 더 생기지 않도록 주의하세요. 압축 해제 후 `app.py`와 같은 위치에 `models/` 폴더와 `data/rule_index/active.json`이 바로 보여야 합니다.
+   - *(USB 단일 파일 `MaritimeOps_Portable_Bundle.zip`으로 전달받은 경우에는 해당 파일 하나만 풀면 코드와 데이터가 한 번에 배치됩니다.)*
+
+배치가 완료되면 아래와 같은 폴더 구조가 되어야 합니다.
 
 ```text
 capston/
@@ -164,7 +169,7 @@ capston/
 ### 3.2 [Windows] 설치 및 실행 절차
 
 #### 1단계: Python 및 Ollama 설치
-1. **Python 3.12 (64-bit)** 설치: [python.org](https://www.python.org/downloads/)에서 설치 시 첫 화면 하단의 **`Add python.exe to PATH`** 체크박스를 반드시 선택합니다.
+1. **Python 3.11 ~ 3.14 (64-bit)** 설치: [python.org](https://www.python.org/downloads/)에서 설치 시 첫 화면 하단의 **`Add python.exe to PATH`** 체크박스를 반드시 선택합니다.
 2. **Ollama** 설치: [ollama.com](https://ollama.com/download/windows)에서 `OllamaSetup.exe`를 내려받아 설치합니다. 설치 후 작업 표시줄 트레이에 Ollama 아이콘이 실행 중인지 확인합니다.
 
 #### 2단계: PC 사양에 맞는 로컬 LLM 다운로드
@@ -227,7 +232,7 @@ $env:MARITIME_LLM_NUM_CTX = "8192"
 
 ### 3.3 [Linux / macOS] 설치 및 실행 절차
 
-#### 1단계: Python 3.11~3.12 및 Ollama 설치
+#### 1단계: Python 3.11~3.14 및 Ollama 설치
 - **Ubuntu / Debian Linux**:
   ```bash
   sudo apt update && sudo apt install -y python3 python3-venv python3-pip curl
@@ -563,7 +568,7 @@ chmod +x start_fuelcast.sh
 | **3** | `local_model` 실패: Ollama에 연결할 수 없거나 모델을 찾을 수 없음 | Ollama 앱이 꺼져 있거나 기본 모델(`qwen3:14b`)이 설치되지 않음 | 1) Ollama 실행 확인 (`ollama list`)<br/>2) 설치된 모델명이 `qwen3:8b`라면 실행 전 환경변수 지정:<br/>Windows: `$env:MARITIME_MODEL="qwen3:8b"`<br/>Linux/macOS: `export MARITIME_MODEL=qwen3:8b`<br/>*(단, Ollama에 모델이 1개만 설치되어 있으면 자동 선택됨)* |
 | **4** | 저사양 PC에서 규정 질문 시 응답이 매우 느리거나 `CUDA out of memory` / 타임아웃 발생 | PC의 GPU VRAM보다 큰 LLM 모델을 실행했거나 문맥 길이가 너무 큼 | 1) 더 가벼운 모델로 전환: `ollama pull qwen3:8b` 또는 `qwen3:4b`<br/>2) 문맥 크기 축소 및 대기 시간 연장:<br/>`MARITIME_MODEL=qwen3:4b`<br/>`MARITIME_LLM_NUM_CTX=4096`<br/>`MARITIME_GENERATE_TIMEOUT=240`<br/>3) `MARITIME_EMBED_DEVICE`는 기본값 `cpu` 유지 |
 | **5** | `검색 모델 파일과 인덱스 모델 fingerprint가 다릅니다` 또는 `인덱스 파일 체크섬 불일치` | `models/bge-m3`를 다른 리비전으로 새로 받았거나, Git이 `.json`/`.jsonl` 줄바꿈(`CRLF`)을 변환함 | 1) 배포 패키지에 포함된 원본 `models/bge-m3`와 `data/rule_index`를 ZIP에서 그대로 다시 압축 해제<br/>2) 새 모델을 써야 한다면 `python ingest_pdfs.py --model-path models/bge-m3`로 인덱스를 재구축하거나, 임시로 `MARITIME_RAG_MODE=bm25`로 실행 |
-| **6** | `새 규정 인덱스의 active.json이 없습니다` | 코드 패키지만 풀고 데이터 패키지(`data/rule_index`)를 병합하지 않음 | `MaritimeOps_RuleIndex_and_Model.zip`을 같은 프로젝트 루트에 압축 해제하여 `data/rule_index/active.json`이 존재하도록 배치 |
+| **6** | `새 규정 인덱스의 active.json이 없습니다` | 코드 패키지만 풀고 데이터 패키지(`data/rule_index`)를 병합하지 않음 | `MaritimeOps_Data_and_Model.zip`을 같은 프로젝트 루트에 압축 해제하여 `data/rule_index/active.json`이 존재하도록 배치 |
 | **7** | 서버 시작 시 `Address already in use` (포트 7860 충돌) | 이전 MaritimeOps 창이 이미 켜져 있거나 다른 프로그램이 7860 포트 사용 중 | 이미 켜진 터미널 창을 닫거나 다른 포트로 실행:<br/>Windows: `$env:MARITIME_PORT="7861"; .\start_fuelcast.cmd` → `http://127.0.0.1:7861` 접속 |
 | **8** | 원문 클릭 시 `검색할 때 사용한 원본 PDF를 찾을 수 없습니다 (404)` 또는 `판본이 다릅니다 (409)` | `data/raw_pdfs` 폴더가 없거나 색인 이후 원본 PDF 파일이 수정·이동됨 | 검색된 발췌 텍스트 자체는 화면에서 계속 열람 가능합니다. 원본 지면 보기를 복구하려면 색인 당시의 PDF를 `data/raw_pdfs` 아래 동일 상대 경로에 두거나 `MARITIME_PDF_DIR`로 위치를 지정하세요. |
 | **9** | 이전 질문이 `중단(interrupted)`으로 표시됨 | 답변 생성 도중 서버나 PC가 강제 종료됨 | 정상적인 복구 동작입니다. 완료된 과거 대화는 보존되며, 같은 대화창에서 질문을 다시 전송하면 이어서 작업할 수 있습니다. |
@@ -586,7 +591,7 @@ python .\export_release_bundle.py --dry-run
 
 # 2) GitHub + 클라우드/릴리스 배포용 2분할 ZIP 생성 (권장)
 #    - dist/MaritimeOps_Code_and_Ops.zip (약 12MB 무압축 -> 약 4MB ZIP: 코드 + 공개 운항 원본)
-#    - dist/MaritimeOps_RuleIndex_and_Model.zip (약 7.3GiB 무압축 -> 약 3.5GB ZIP: 활성 인덱스 + BGE-M3 + 원본 PDF)
+#    - dist/MaritimeOps_Data_and_Model.zip (약 7.3GiB 무압축 -> 약 3.5GB ZIP: 활성 인덱스 + BGE-M3 + 원본 PDF)
 python .\export_release_bundle.py --mode split --output-dir dist
 
 # 3) USB/외장하드 전달용 단일 올인원 ZIP 생성

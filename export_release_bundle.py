@@ -155,9 +155,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MaritimeOps 배포용 패키지 생성 도구")
     parser.add_argument(
         "--mode",
-        choices=("split", "single", "code-only"),
+        choices=("split", "single", "code-only", "data-only"),
         default="split",
-        help="split: 코드 ZIP + 데이터·모델 ZIP 분리(기본) | single: 단일 통합 ZIP | code-only: 코드·운항원본 ZIP만",
+        help="split: 코드 ZIP + 데이터·모델 ZIP 분리(기본) | data-only: Google Drive용 데이터·모델 ZIP만 | single: 단일 통합 ZIP | code-only: 코드·운항원본 ZIP만",
     )
     parser.add_argument(
         "--output-dir",
@@ -216,12 +216,16 @@ def main() -> int:
         target = out_dir / "MaritimeOps_Code_and_Ops.zip"
         size, sha = write_zip(target, root, code_files)
         manifest_records.append({"file": target.name, "bytes": size, "sha256": sha})
+    elif args.mode == "data-only":
+        data_zip = out_dir / "MaritimeOps_Data_and_Model.zip"
+        size_b, sha_b = write_zip(data_zip, root, data_files)
+        manifest_records.append({"file": data_zip.name, "bytes": size_b, "sha256": sha_b})
     elif args.mode == "split":
         code_zip = out_dir / "MaritimeOps_Code_and_Ops.zip"
         size_a, sha_a = write_zip(code_zip, root, code_files)
         manifest_records.append({"file": code_zip.name, "bytes": size_a, "sha256": sha_a})
 
-        data_zip = out_dir / "MaritimeOps_RuleIndex_and_Model.zip"
+        data_zip = out_dir / "MaritimeOps_Data_and_Model.zip"
         size_b, sha_b = write_zip(data_zip, root, data_files)
         manifest_records.append({"file": data_zip.name, "bytes": size_b, "sha256": sha_b})
     else:

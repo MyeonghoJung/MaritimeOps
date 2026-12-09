@@ -29,24 +29,32 @@
 
 상세한 단계별 안내와 폐쇄망(오프라인) 설치법, 오류 해결 방법은 **[USER_MANUAL.md](./USER_MANUAL.md)** 제3장 및 제7장을 참고하세요.
 
-### 1. 저장소 클론 및 규정 인덱스·모델 패키지 배치
+### 1. 코드 다운로드 및 Google Drive 대용량 데이터 배치
 
-GitHub 용량 제한으로 제외된 대용량 데이터 패키지(`MaritimeOps_RuleIndex_and_Model.zip`: `models/bge-m3`, `data/rule_index`, `data/raw_pdfs`)를 내려받아 프로젝트 루트 폴더에 압축 해제(병합)합니다.
+GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub)**와 **대용량 규정 인덱스·임베딩 모델·원본 PDF(Google Drive)**를 분리하여 제공합니다.
 
-```bash
-git clone https://github.com/MyeonghoJung/MaritimeOps.git
-cd MaritimeOps
-# 다운로드한 MaritimeOps_RuleIndex_and_Model.zip 을 이 폴더(루트)에 압축 해제합니다.
-```
+> **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 3.5 GB ZIP)**  
+> - **다운로드 링크**: **[MaritimeOps_Data_and_Model.zip 다운로드 (Google Drive)](https://drive.google.com/file/d/1C4bSWZCBxarxfJjtLdGrGODqWSeo-I7T/view?usp=sharing)**
+> - **포함 항목**:
+>   1. `models/bge-m3/` — 로컬 BGE-M3 임베딩 모델 (약 2.14 GiB)
+>   2. `data/rule_index/` — 사전 구축된 Chroma + BM25 활성 규정 인덱스 (약 4.08 GiB, 재색인 불필요)
+>   3. `data/raw_pdfs/` — 원문 하이라이트·지면 보기용 해사 규정 원본 PDF 698종 (약 1.05 GiB)
 
-압축 해제 후 아래 경로가 존재해야 합니다:
-- `models/bge-m3/config.json`
-- `data/rule_index/active.json` 및 `data/rule_index/generations/<세대ID>/`
-- `data/raw_pdfs/` (원문 지면 보기용 PDF 코퍼스)
+1. **GitHub에서 코드 받기** (`git clone` 또는 우측 상단 초록색 **`<> Code → Download ZIP`** 클릭 후 압축 해제):
+   ```bash
+   git clone https://github.com/MyeonghoJung/MaritimeOps.git
+   cd MaritimeOps
+   ```
+2. **Google Drive 데이터 병합**: 내려받은 `MaritimeOps_Data_and_Model.zip` 파일을 **`app.py`가 있는 프로젝트 최상위 폴더 안**에 넣고 **`여기에 풀기 (Extract Here)`** 로 압축을 해제합니다. *(폴더 합치기/덮어쓰기 안내가 뜨면 '예' 선택)*
+
+> **주의 (폴더 중첩 확인)**: 압축을 풀었을 때 `MaritimeOps/MaritimeOps_Data_and_Model/models/...`처럼 하위 폴더가 한 겹 더 생기지 않고, `app.py` 바로 옆에 아래 경로들이 위치해야 합니다.
+> - `models/bge-m3/config.json`
+> - `data/rule_index/active.json` 및 `data/rule_index/generations/<세대ID>/`
+> - `data/raw_pdfs/` (IMO, KR, DNV, ABS, LR 폴더)
 
 ### 2. Python 및 Ollama 로컬 모델 준비
 
-1. **Python 3.11 ~ 3.12 (64-bit 권장)** 및 **[Ollama](https://ollama.com)** 를 설치합니다.
+1. **Python 3.11 ~ 3.14 (64-bit)** 및 **[Ollama](https://ollama.com)** 를 설치합니다.
 2. PC 사양에 맞는 로컬 LLM 모델을 하나 내려받습니다:
    ```bash
    # GPU VRAM 16GB 이상 (예: RTX 5060 Ti 16GB, RX 6800 XT 16GB) / Mac 24GB+
