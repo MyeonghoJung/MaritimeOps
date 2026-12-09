@@ -33,7 +33,7 @@
 
 GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub)**와 **대용량 규정 인덱스·임베딩 모델·원본 PDF(Google Drive)**를 분리하여 제공합니다.
 
-> **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 3.5 GB ZIP)**  
+> **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 4 GB ZIP)**  
 > - **다운로드 링크**: **[MaritimeOps_Data_and_Model.zip 다운로드 (Google Drive)](https://drive.google.com/file/d/1C4bSWZCBxarxfJjtLdGrGODqWSeo-I7T/view?usp=sharing)**
 > - **포함 항목**:
 >   1. `models/bge-m3/` — 로컬 BGE-M3 임베딩 모델 (약 2.14 GiB)
