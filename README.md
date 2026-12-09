@@ -1,6 +1,6 @@
 # MaritimeOps · 오프라인 선박 운항 분석 & 해사 규정 AI 코파일럿
 
-외부 클라우드 API나 인터넷 연결 없이(**Offline-First**) 선박 운항 데이터를 **결정론적 Python 엔진**으로 정밀 적분·계산하고, 국제협약 및 주요 선급 규정 PDF 원문 근거를 **로컬 하이브리드 RAG(`BAAI/bge-m3` + `BM25` + `RRF`)**와 **로컬 LLM(`Ollama`)**으로 설명하는 대화형 해사 업무 공간입니다.
+외부 클라우드 API나 인터넷 연결 없이(**Offline-First**) 선박 운항 데이터를 **결정론적 Python 엔진**으로 정밀 적분·계산하고, 국제협약 및 주요 선급 규정 PDF 원문 근거를 **로컬 하이브리드 RAG**(`BAAI/bge-m3` + `BM25` + `RRF`)와 **로컬 LLM**(`Ollama`)으로 설명하는 대화형 해사 업무 공간입니다.
 
 - **전체 설치·사용·입출력·트러블슈팅 매뉴얼**: **[USER_MANUAL.md](./USER_MANUAL.md)**
 - **FuelCast 데이터셋 연동 및 릴리스 노트**: **[README_FuelCast.md](./README_FuelCast.md)**
@@ -10,8 +10,8 @@
 ## 주요 기능
 
 1. **수치 환각(Hallucination) 없는 운항·환경 규제 계산**
-   - 연료 소비량(`DM`, `RM 180`, `RM 380`), 항주 거리(`nm`), $\text{CO}_2$ 배출량 사다리꼴 정밀 적분 및 결측·단절 구간 자동 분리
-   - **CII** (달성·요구 CII 및 A~E 참고 등급), **EU ETS** (항로 적용 비율·연도별 단계적 적용률·2026년 이후 $\text{CH}_4$/$\text{N}_2\text{O}$ $\text{CO}_2\text{e}$·예상 배출권 비용), **EEOI**, **EEXI** 산출
+   - 연료 소비량(`DM`, `RM 180`, `RM 380`), 항주 거리(`nm`), CO₂ 배출량 사다리꼴 정밀 적분 및 결측·단절 구간 자동 분리
+   - **CII**(달성·요구 CII 및 A~E 참고 등급), **EU ETS**(항로 적용 비율·연도별 단계적 적용률·2026년 이후 CH₄/N₂O CO₂e·예상 배출권 비용), **EEOI**, **EEXI** 산출
    - 모든 수치는 LLM이 아닌 Python 엔진이 계산하여 원본 표로 직접 출력
 2. **원문 근거가 검증된 해사 규정 하이브리드 검색**
    - IMO(MEPC·MSC 결의안, SOLAS, MARPOL 등) 및 선급(KR, DNV, ABS, LR) 698개 규정 PDF 로컬 색인 검색
@@ -31,7 +31,7 @@
 
 ### 1. 코드 다운로드 및 Google Drive 대용량 데이터 배치
 
-GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub)**와 **대용량 규정 인덱스·임베딩 모델·원본 PDF(Google Drive)**를 분리하여 제공합니다.
+GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드**(GitHub)와 **대용량 규정 인덱스·임베딩 모델·원본 PDF**(Google Drive)를 분리하여 제공합니다.
 
 > **📥 대용량 데이터 패키지 다운로드 (Google Drive, 약 4 GB ZIP)**  
 > - **다운로드 링크**: **[MaritimeOps_Data_and_Model.zip 다운로드 (Google Drive)](https://drive.google.com/file/d/1C4bSWZCBxarxfJjtLdGrGODqWSeo-I7T/view?usp=sharing)**
@@ -45,7 +45,7 @@ GitHub의 단일 파일 용량 제한(100MB)으로 인해 **소스 코드(GitHub
    git clone https://github.com/MyeonghoJung/MaritimeOps.git
    cd MaritimeOps
    ```
-2. **Google Drive 데이터 병합**: 내려받은 `MaritimeOps_Data_and_Model.zip` 파일을 **`app.py`가 있는 프로젝트 최상위 폴더 안**에 넣고 **`여기에 풀기 (Extract Here)`** 로 압축을 해제합니다. *(폴더 합치기/덮어쓰기 안내가 뜨면 '예' 선택)*
+2. **Google Drive 데이터 병합**: 내려받은 `MaritimeOps_Data_and_Model.zip` 파일을 `app.py`가 있는 **프로젝트 최상위 폴더 안**에 넣고 **여기에 풀기**(`Extract Here`)로 압축을 해제합니다. (폴더 합치기/덮어쓰기 안내가 뜨면 '예' 선택)
 
 > **주의 (폴더 중첩 확인)**: 압축을 풀었을 때 `MaritimeOps/MaritimeOps_Data_and_Model/models/...`처럼 하위 폴더가 한 겹 더 생기지 않고, `app.py` 바로 옆에 아래 경로들이 위치해야 합니다.
 > - `models/bge-m3/config.json`
@@ -93,7 +93,7 @@ chmod +x start_fuelcast.sh
 ./start_fuelcast.sh
 ```
 
-서버가 시작되면 웹 브라우저에서 **http://127.0.0.1:7860** 으로 접속합니다. *(종료: 터미널에서 `Ctrl + C`)*
+서버가 시작되면 웹 브라우저에서 **[http://127.0.0.1:7860](http://127.0.0.1:7860)** 주소로 접속합니다. (종료: 터미널에서 `Ctrl + C`)
 
 ---
 
