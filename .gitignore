@@ -1,0 +1,26 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local user conversation/job logs & generated reports
+data/ui_jobs.db*
+data/*.analysis.json
+outputs/
+dist/
+
+# Derived or backup operational DBs (rebuilt from data/raw_operational/fuelcast/CPS_Poseidon.parquet)
+data/fuelcast_poseidon.db*
+data/maritime_demo.db*
+data/backups/
+data/removed_pdfs/
+
+# Large binary rule index, raw PDFs, and local embedding models (distribute via release archive)
+data/rule_index/
+data/raw_pdfs/
+models/
+
+# OS metadata
+.DS_Store
+Thumbs.db

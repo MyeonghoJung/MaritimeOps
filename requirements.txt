@@ -1,0 +1,34 @@
+# MaritimeOps / FuelCast 통합 Python 의존성 목록 (Windows / Linux / macOS 공통)
+# 권장 Python 버전: Python 3.11 ~ 3.12 (64-bit)
+#
+# [기본 설치]
+#   pip install -r requirements.txt
+#
+# [참고 1: Linux CPU 전용 경량 설치]
+#   기본 검색 엔진(MARITIME_EMBED_DEVICE=cpu)은 Ollama와의 VRAM 경합을 피하기 위해 CPU로 동작합니다.
+#   NVIDIA GPU가 없는 Linux PC에서 불필요한 대용량 CUDA 패키지 다운로드를 피하려면 먼저 CPU용 torch를 설치하세요:
+#     pip install torch --index-url https://download.pytorch.org/whl/cpu
+#     pip install -r requirements.txt
+#
+# [참고 2: 대량 PDF 신규 색인(ingest_pdfs.py --device cuda) 시 NVIDIA GPU 가속]
+#   Windows/Linux에서 BGE-M3 색인을 CUDA GPU로 가속하려는 경우에만 CUDA 빌드 torch를 설치하세요:
+#     pip install torch --index-url https://download.pytorch.org/whl/cu124
+#     pip install -r requirements.txt
+
+# --- 웹 서버 및 화면/문서 처리 ---
+fastapi>=0.112,<1
+uvicorn>=0.23,<1
+pydantic>=2.7,<3
+plotly>=5.24
+python-docx>=1.1
+PyMuPDF>=1.23
+
+# --- 운항 데이터 적재 및 분석 ---
+pandas>=2.1
+pyarrow>=14
+
+# --- 로컬 규정 검색 (BGE-M3 + Chroma + BM25 Hybrid RAG) ---
+chromadb>=1.0,<2
+sentence-transformers>=3.0
+transformers>=4.40
+torch>=2.2

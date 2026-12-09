@@ -1,0 +1,19 @@
+# Preserve exact bytes on JSON/JSONL/Parquet/SQLite/Safetensors so SHA-256 fingerprints stay identical across OSes
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.json binary
+*.jsonl binary
+*.parquet binary
+*.sqlite3 binary
+*.db binary
+*.safetensors binary
+*.bin binary
+*.pdf binary
+*.docx binary

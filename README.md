@@ -1,0 +1,121 @@
+# MaritimeOps · 오프라인 선박 운항 분석 & 해사 규정 AI 코파일럿
+
+외부 클라우드 API나 인터넷 연결 없이(**Offline-First**) 선박 운항 데이터를 **결정론적 Python 엔진**으로 정밀 적분·계산하고, 국제협약 및 주요 선급 규정 PDF 원문 근거를 **로컬 하이브리드 RAG(`BAAI/bge-m3` + `BM25` + `RRF`)**와 **로컬 LLM(`Ollama`)**으로 설명하는 대화형 해사 업무 공간입니다.
+
+- **전체 설치·사용·입출력·트러블슈팅 매뉴얼**: **[USER_MANUAL.md](./USER_MANUAL.md)**
+- **FuelCast 데이터셋 연동 및 릴리스 노트**: **[README_FuelCast.md](./README_FuelCast.md)**
+
+---
+
+## 주요 기능
+
+1. **수치 환각(Hallucination) 없는 운항·환경 규제 계산**
+   - 연료 소비량(`DM`, `RM 180`, `RM 380`), 항주 거리(`nm`), $\text{CO}_2$ 배출량 사다리꼴 정밀 적분 및 결측·단절 구간 자동 분리
+   - **CII** (달성·요구 CII 및 A~E 참고 등급), **EU ETS** (항로 적용 비율·연도별 단계적 적용률·2026년 이후 $\text{CH}_4$/$\text{N}_2\text{O}$ $\text{CO}_2\text{e}$·예상 배출권 비용), **EEOI**, **EEXI** 산출
+   - 모든 수치는 LLM이 아닌 Python 엔진이 계산하여 원본 표로 직접 출력
+2. **원문 근거가 검증된 해사 규정 하이브리드 검색**
+   - IMO(MEPC·MSC 결의안, SOLAS, MARPOL 등) 및 선급(KR, DNV, ABS, LR) 698개 규정 PDF 로컬 색인 검색
+   - 답변 내 인용 번호(`[1]`, `[2]`) 클릭 시 실제 PDF 페이지 텍스트 하이라이트 및 고해상도 원본 지면 이미지 즉시 열람
+3. **대화형 비교 분석 및 실무 문서 자동 생성**
+   - 자연어 기간 비교(`"7월 연료 사용량을 6월과 비교해 줘"`), 멀티턴 연쇄 질의, `규정 + 운항` 복합 분석
+   - **Word(`.docx`) 보고서 초안 3종**(`공개 운항자료 분석`, `정오보고서 초안`, `EU MRV 항차 초안`) 및 **기간 원본 `.csv`** 내보내기
+4. **크로스 플랫폼 & 다양한 하드웨어 지원**
+   - **Windows 10/11**, **Linux**, **macOS(Apple Silicon)** 지원 (외부 CDN·프런트엔드 빌드 불필요)
+   - 고성능 GPU(16GB VRAM, `qwen3:14b`)부터 일반 GPU(8GB VRAM, `qwen3:8b`), 외장 GPU 없는 노트북(CPU 전용, `qwen3:4b`)까지 코드 수정 없이 실행 가능
+
+---
+
+## 빠른 시작 (Quick Start)
+
+상세한 단계별 안내와 폐쇄망(오프라인) 설치법, 오류 해결 방법은 **[USER_MANUAL.md](./USER_MANUAL.md)** 제3장 및 제7장을 참고하세요.
+
+### 1. 저장소 클론 및 규정 인덱스·모델 패키지 배치
+
+GitHub 용량 제한으로 제외된 대용량 데이터 패키지(`MaritimeOps_RuleIndex_and_Model.zip`: `models/bge-m3`, `data/rule_index`, `data/raw_pdfs`)를 내려받아 프로젝트 루트 폴더에 압축 해제(병합)합니다.
+
+```bash
+git clone https://github.com/MyeonghoJung/MaritimeOps.git
+cd MaritimeOps
+# 다운로드한 MaritimeOps_RuleIndex_and_Model.zip 을 이 폴더(루트)에 압축 해제합니다.
+```
+
+압축 해제 후 아래 경로가 존재해야 합니다:
+- `models/bge-m3/config.json`
+- `data/rule_index/active.json` 및 `data/rule_index/generations/<세대ID>/`
+- `data/raw_pdfs/` (원문 지면 보기용 PDF 코퍼스)
+
+### 2. Python 및 Ollama 로컬 모델 준비
+
+1. **Python 3.11 ~ 3.12 (64-bit 권장)** 및 **[Ollama](https://ollama.com)** 를 설치합니다.
+2. PC 사양에 맞는 로컬 LLM 모델을 하나 내려받습니다:
+   ```bash
+   # GPU VRAM 16GB 이상 (예: RTX 5060 Ti 16GB, RX 6800 XT 16GB) / Mac 24GB+
+   ollama pull qwen3:14b
+
+   # GPU VRAM 8GB~12GB / Mac 16GB
+   ollama pull qwen3:8b
+
+   # 외장 GPU 없는 CPU 전용 노트북
+   ollama pull qwen3:4b
+   ```
+
+### 3. 가상환경 설치 및 실행
+
+#### Windows (PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 연결 자가 진단 (선택)
+.\.venv\Scripts\python.exe .\check_local_system.py
+
+# 운항 DB 자동 준비 및 서버 실행
+.\start_fuelcast.cmd
+```
+
+#### Linux / macOS (Terminal)
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -r requirements.txt
+
+chmod +x start_fuelcast.sh
+./.venv/bin/python check_local_system.py
+./start_fuelcast.sh
+```
+
+서버가 시작되면 웹 브라우저에서 **http://127.0.0.1:7860** 으로 접속합니다. *(종료: 터미널에서 `Ctrl + C`)*
+
+---
+
+## 프로젝트 구조
+
+```text
+├── app.py                        # FastAPI 로컬 애플리케이션 엔트리포인트
+├── start_fuelcast.cmd / .sh      # Windows / Linux·macOS 원클릭 실행기
+├── requirements.txt              # 통합 Python 패키지 의존성 목록
+├── import_fuelcast.py            # 공개 Parquet -> SQLite 운항 DB 생성 도구
+├── check_local_system.py         # 운항 DB · 규정 인덱스 · 로컬 LLM 연결 진단 도구
+├── ingest_pdfs.py                # 오프라인 규정 PDF 색인 및 무결성 검증 도구
+├── remove_pdf_from_index.py      # 활성 인덱스 내 특정 PDF 고속 분리 도구
+├── export_release_bundle.py      # 타 PC 배포용 클린 ZIP 패키징 도구
+├── USER_MANUAL.md                # 전체 사용자 매뉴얼
+├── src/                          # 운항 계산, 하이브리드 RAG, 라우터, 보고서 백엔드 엔진
+├── web/                          # 오프라인 내장 웹 UI 자산 (HTML/CSS/JS)
+├── tests/                        # 단위 및 회귀 검증 테스트 스위트
+├── models/bge-m3/                # [데이터 패키지] 로컬 BGE-M3 임베딩 모델
+└── data/
+    ├── raw_operational/fuelcast/ # 공개 운항 원본 (CPS_Poseidon.parquet, 105,422행)
+    ├── raw_pdfs/                 # [데이터 패키지] 해사 규정 원본 PDF 코퍼스
+    └── rule_index/               # [데이터 패키지] 사전 구축된 Chroma + BM25 활성 인덱스
+```
+
+---
+
+## 공개 운항 데이터 출처 및 라이선스
+
+- **Dataset**: KROHNE Digital, *FuelCast* (`CPS Poseidon`, 105,422 rows × 65 columns)
+- **Source**: https://huggingface.co/datasets/krohnedigital/FuelCast ([arXiv:2510.08217](https://arxiv.org/abs/2510.08217))
+- **Authors**: Justus Viga, Penelope Mueck, Alexander Löser, Torben Weis
+- **License**: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) (원본 Parquet와 제공기관 README를 변경 없이 포함하며, 파생 SQLite DB는 첫 실행 시 사용자 PC에서 로컬 생성됩니다.)

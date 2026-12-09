@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>MaritimeOps · 선박 업무 코파일럿</title>
+    <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/workspace.css" />
+    <script src="/assets/theme.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside id="sidebar" aria-label="작업 공간">
+        <div class="brand-row">
+          <a class="brand" href="#new" aria-label="MaritimeOps 새 대화"
+            ><span data-icon="mark"></span>MaritimeOps</a
+          ><button
+            class="icon-button"
+            id="close-side"
+            title="사이드바 접기"
+            aria-label="사이드바 접기"
+            data-icon="panel"
+          ></button>
+        </div>
+        <nav aria-label="대화">
+          <button id="new-chat" class="navitem new">
+            <span data-icon="compose"></span>새 대화</button
+          ><button id="search-chats" class="navitem">
+            <span data-icon="search"></span>대화 검색
+          </button>
+        </nav>
+        <div class="side-label">선박 업무</div>
+        <nav aria-label="선박 업무">
+          <a class="navitem" href="#overview"
+            ><span data-icon="activity"></span>운항 개요</a
+          ><a class="navitem" href="#rules"
+            ><span data-icon="book"></span>규정 라이브러리</a
+          ><a class="navitem" href="#reports"
+            ><span data-icon="file"></span>보고서 센터</a
+          >
+        </nav>
+        <div class="side-label recent-head"><span>최근 대화</span>
+          <button id="select-history" type="button" aria-label="삭제할 최근 대화 선택" disabled>선택</button>
+        </div>
+        <div id="recent" class="recent"></div>
+        <div class="side-footer">
+          <a class="profile navitem" href="#settings"
+            ><span class="avatar" data-icon="user"></span
+            ><span
+              ><strong id="operator">로컬 사용자</strong
+              ><small>설정</small></span
+            ><span class="settings-icon" data-icon="settings"></span
+          ></a>
+        </div>
+      </aside>
+      <button id="scrim" aria-label="사이드바 닫기"></button>
+      <main id="main">
+        <header class="topbar">
+          <button
+            id="open-side"
+            class="icon-button"
+            aria-label="사이드바 열기"
+            title="사이드바 열기"
+            data-icon="panel"
+          ></button>
+          <div id="view-name">업무 코파일럿</div>
+          <button
+            id="context"
+            title="선박과 조회 기간 변경"
+            aria-label="선박과 조회 기간 변경"
+          >
+            <span data-icon="ship"></span
+            ><strong id="scope-ship">선박 선택</strong><i></i
+            ><span id="scope-period">조회 기간</span
+            ><span data-icon="chevron"></span>
+          </button>
+        </header>
+        <section id="chat" class="chat empty" aria-label="업무 코파일럿">
+          <div id="messages" class="messages">
+            <div id="turns" class="thread"></div>
+          </div>
+          <div class="compose-zone">
+            <div class="compose-inner">
+              <div id="welcome">
+                <div class="signal-mark" data-icon="mark"></div>
+                <h1>어떤 선박 업무를 도와드릴까요?</h1>
+              </div>
+              <form id="compose">
+                <textarea
+                  id="question"
+                  rows="1"
+                  maxlength="4000"
+                  aria-label="메시지"
+                  placeholder="MaritimeOps에 메시지 보내기"
+                ></textarea>
+                <div class="composer-tools">
+                  <button
+                    id="mode-button"
+                    type="button"
+                    class="mode"
+                    aria-label="처리 방식 선택"
+                  >
+                    <span data-icon="sliders"></span
+                    ><span id="mode-label">자동 분류</span
+                    ><span data-icon="chevron"></span>
+                  </button>
+                  <button
+                    id="send"
+                    class="send"
+                    aria-label="메시지 보내기"
+                    title="메시지 보내기"
+                    disabled
+                  >
+                    <span data-icon="arrow-up"></span>
+                  </button>
+                </div>
+              </form>
+              <div id="suggestions">
+                <button
+                  data-prompt="선택한 기간의 연료 소비량과 운항 거리를 알려줘."
+                >
+                  <span data-icon="activity"></span>운항 실적 확인</button
+                ><button
+                  data-prompt="본선에 적용되는 비상전원 공급 요건을 원문 근거와 함께 설명해 줘."
+                >
+                  <span data-icon="book"></span>규정 근거 찾기</button
+                ><button data-action="report">
+                  <span data-icon="file"></span>보고서 초안 작성
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="work-page" class="work-page" hidden></section>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button
+          id="dismiss"
+          class="icon-button"
+          aria-label="닫기"
+          data-icon="x"
+        ></button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript
+      >선박 업무 코파일럿을 실행하려면 이 로컬 페이지에서 JavaScript를 허용해
+      주세요.</noscript
+    >
+    <script type="module" src="/assets/workspace.js"></script>
+  </body>
+</html>
